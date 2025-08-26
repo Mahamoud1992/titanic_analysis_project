@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Analyse Avancée - Titanic Analysis{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4">📈 Analyse Avancée</h1>
+
+{% if not has_data %}
+<div class="alert alert-warning">
+    <h4>⚠️ Données insuffisantes</h4>
+    <p>{{ message }}</p>
+    <a href="/admin/titanic_app/passenger/add/" class="btn btn-primary">
+        Ajouter des passagers
+    </a>
+</div>
+{% else %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">🤖 Modèle de Machine Learning</h4>
+            </div>
+            <div class="card-body text-center">
+                <h5>Précision du modèle Random Forest</h5>
+                <div class="display-4 text-primary">{{ accuracy }}%</div>
+                <p class="text-muted">Prédiction de la survie des passagers</p>
+                
+                {% if accuracy < 60 %}
+                <div class="alert alert-warning mt-3">
+                    <small>Précision faible. Ajoutez plus de données pour améliorer le modèle.</small>
+                </div>
+                {% elif accuracy < 80 %}
+                <div class="alert alert-info mt-3">
+                    <small>Précision acceptable. Le modèle apprend.</small>
+                </div>
+                {% else %}
+                <div class="alert alert-success mt-3">
+                    <small>Excellente précision ! Le modèle est performant.</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">🎯 Importance des Caractéristiques</h4>
+            </div>
+            <div class="card-body">
+                {% if feature_importance %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Caractéristique</th>
+                                <th>Importance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for feature in feature_importance %}
+                            <tr>
+                                <td>
+                                    {% if feature.feature == 'pclass' %}Classe{% endif %}
+                                    {% if feature.feature == 'sex' %}Sexe{% endif %}
+                                    {% if feature.feature == 'age' %}Âge{% endif %}
+                                    {% if feature.feature == 'fare' %}Prix du billet{% endif %}
+                                    {% if feature.feature == 'sibsp' %}Frères/soeurs{% endif %}
+                                    {% if feature.feature == 'parch' %}Parents/enfants{% endif %}
+                                    {% if feature.feature == 'embarked_C' %}Port Cherbourg{% endif %}
+                                    {% if feature.feature == 'embarked_Q' %}Port Queenstown{% endif %}
+                                    {% if feature.feature == 'embarked_S' %}Port Southampton{% endif %}
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: {{ feature.importance }}%">
+                                            {{ feature.importance }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted">Aucune donnée disponible</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h4 class="mb-0">ℹ️ Informations sur l'Analyse</h4>
+    </div>
+    <div class="card-body">
+        <p>Cette analyse utilise un algorithme de <strong>Random Forest</strong> pour prédire la survie des passagers du Titanic.</p>
+        <ul>
+            <li>🔍 <strong>Données utilisées:</strong> {{ passengers.count }} passagers</li>
+            <li>🤖 <strong>Algorithme:</strong> Random Forest Classifier (50 arbres)</li>
+            <li>📊 <strong>Métrique:</strong> Accuracy (précision sur 20% des données)</li>
+            <li>⚙️ <strong>Features:</strong> Classe, sexe, âge, prix, famille, port d'embarquement</li>
+        </ul>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

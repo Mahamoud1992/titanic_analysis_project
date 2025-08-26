@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Dashboard Titanic</h1>
+
+<div class="alert alert-info">
+    Total passagers: {{ total_passengers }}
+</div>
+
+{% if passengers %}
+    <h2>Quelques passagers</h2>
+    <ul>
+    {% for passenger in passengers %}
+        <li>{{ passenger.name }} - {{ passenger.get_pclass_display }}</li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <div class="alert alert-warning">
+        Aucun passager dans la base de données.
+        <a href="/admin/titanic_app/passenger/add/">Ajouter des données</a>
+    </div>
+{% endif %}
+{% endblock %}
